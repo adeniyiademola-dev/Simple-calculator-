@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibrant Calculator</title>
+    <style>
+        /* --- CSS for Styling --- */
+        :root {
+            --bg-color: #1f2833;    /* Dark Navy Background */
+            --display-bg: #2b3a4a;  /* Slightly Lighter Display Background */
+            --digit-color: #f3f3f3; /* Light text for digits */
+            --digit-btn: #334252;   /* Dark buttons for digits */
+            --operator-btn: #4CAF50; /* Green for operators */
+            --equal-btn: #FF5722;   /* Orange/Red for equals */
+            --clear-btn: #e74c3c;   /* Red for Clear (C) */
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            margin: 0;
+        }
+
+        .calculator {
+            background-color: var(--bg-color);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 300px;
+        }
+
+        /* The Display Area */
+        #display {
+            width: 100%;
+            height: 70px;
+            background-color: var(--display-bg);
+            color: var(--digit-color);
+            font-size: 2.5em;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 10px;
+            box-sizing: border-box; /* Include padding in the width */
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* Button Grid Layout */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 20px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            color: var(--digit-color);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2); /* 3D effect */
+        }
+        
+        /* Digit and Decimal Buttons */
+        .btn-digit, .btn-decimal {
+            background-color: var(--digit-btn);
+        }
+        
+        /* Operator Buttons (+, -, *, /) */
+        .btn-operator {
+            background-color: var(--operator-btn);
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Clear Button (C) */
+        .btn-clear {
+            background-color: var(--clear-btn);
+            color: white;
+        }
+        
+        /* Equals Button (=) - Spans two columns */
+        .btn-equal {
+            background-color: var(--equal-btn);
+            grid-column: span 2;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <input type="text" id="display" readonly value="0">
+
+        <div class="buttons">
+            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('/')">/</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('*')">*</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('-')">-</button>
+
+            <button class="btn btn-digit" onclick="appendToDisplay('7')">7</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('8')">8</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('9')">9</button>
+            <button class="btn btn-operator" onclick="appendToDisplay('+')">+</button>
+            
+            <button class="btn btn-digit" onclick="appendToDisplay('4')">4</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('5')">5</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('6')">6</button>
+
+            <button class="btn btn-operator" onclick="deleteLast()">DEL</button> 
+
+            <button class="btn btn-digit" onclick="appendToDisplay('1')">1</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('2')">2</button>
+            <button class="btn btn-digit" onclick="appendToDisplay('3')">3</button>
+
+            <button class="btn btn-digit" onclick="appendToDisplay('0')">0</button>
+            <button class="btn btn-decimal" onclick="appendToDisplay('.')">.</button>
+            <button class="btn btn-equal" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // --- JavaScript for Functionality ---
+        const display = document.getElementById('display');
+        let currentInput = '0';
+        
+        // Updates the display element
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        // Appends a number or operator to the input string
+        function appendToDisplay(value) {
+            if (currentInput === '0' && value !== '.') {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+
+        // Clears the entire display and resets the input
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        // Deletes the last character
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // Calculates the final result
+        function calculateResult() {
+            try {
+                // Use the built-in JavaScript `eval()` function to calculate the expression.
+                // NOTE: eval() is powerful but dangerous in real production code. For a simple calculator, it is the easiest approach.
+                const result = eval(currentInput);
+                
+                // Fix for floating point inaccuracies (e.g., 0.1+0.2 should be 0.3)
+                currentInput = String(Math.round(result * 1000000) / 1000000); 
+
+            } catch (error) {
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+
+        // Initialize the display when the page loads
+        updateDisplay();
+    </script>
+</body>
+</html>
